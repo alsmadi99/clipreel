@@ -13,6 +13,9 @@ export function startScheduler(): void {
   cron.schedule(
     config.trigger.cron,
     () => {
+      // Same REEL_MAX_CLIPS floor as the threshold trigger; this is a safety net for a
+      // full queue that never fired (bot down when the twentieth clip landed), not a
+      // way to ship a thin reel.
       logger.info('weekly trigger fired');
       void runPipeline('cron').then(
         (res) => logger.info(res, 'weekly run finished'),

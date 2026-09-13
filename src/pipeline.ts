@@ -228,7 +228,10 @@ export async function runPipeline(trigger: Trigger): Promise<RunResult> {
   }
 
   const pending = clipsRepo.countPending();
-  const floor = trigger === 'manual' ? 1 : trigger === 'cron' ? config.trigger.minClips : config.trigger.maxClips;
+  // Cron and threshold share the same bar: a reel is REEL_MAX_CLIPS clips, and the weekly
+  // run only exists to catch a full queue the threshold trigger missed (restart, crash).
+  // Fewer than that waits. Manual builds are the operator's call and go from one clip.
+  const floor = trigger === 'manual' ? 1 : config.trigger.maxClips;
 
   if (pending < floor) {
     return { status: 'skipped', reason: `${pending} clips pending, need ${floor}` };

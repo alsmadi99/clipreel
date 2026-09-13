@@ -6,8 +6,8 @@
 
 <p align="center">
   A self-hosted Discord bot that collects your community's gaming clips, throws away the
-  duplicates, and sews the rest into one video on YouTube — weekly, or whenever twenty
-  pile up. Your server, your channel, your clips.
+  duplicates, and sews the rest into one video on YouTube once twenty pile up. Your
+  server, your channel, your clips.
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ than most of us can say.
 ```
 #gaming-clips ──▶ ingest ──▶ dedupe ──▶ queue
                                           │
-                        20 clips  or  weekly cron
+                          20 clips (weekly sweep)
                                           ▼
                         normalize ──▶ stitch with crossfades
                                           ▼
@@ -324,8 +324,8 @@ disagree about — secrets, ids, and what the host can afford. Everything else l
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `REEL_MAX_CLIPS` | `20` | Threshold that fires a reel immediately |
-| `REEL_CRON` | `0 18 * * 0` | Sunday 18:00, honours `TZ` |
+| `REEL_MAX_CLIPS` | `20` | Clips per reel; a reel fires as soon as this many are pending |
+| `REEL_CRON` | `0 18 * * 0` | Weekly sweep, Sunday 18:00, honours `TZ`. Only builds if `REEL_MAX_CLIPS` are pending |
 | `OUTPUT_WIDTH` / `OUTPUT_HEIGHT` | `1920`/`1080` | 720p halves memory and encode time |
 | `OUTPUT_FPS` | `30` | 60 doubles encode time; memory is unaffected |
 | `MAX_CLIP_SECONDS` | `60` | Longer clips are trimmed |

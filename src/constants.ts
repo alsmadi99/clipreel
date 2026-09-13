@@ -21,9 +21,6 @@ export const REJECT_REACTIONS = ['❌', '✖️', '❎'];
  */
 export const VETO_ALLOWED: 'owner' | 'admins' | 'authors' = 'owner';
 
-/** Below this a reel is not worth publishing; the clips wait for the next run. */
-export const REEL_MIN_CLIPS = 5;
-
 export const video: {
   transitionDuration: number;
   transitions: string[];

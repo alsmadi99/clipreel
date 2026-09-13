@@ -112,7 +112,6 @@ export const config = {
   },
   trigger: {
     maxClips: env.REEL_MAX_CLIPS,
-    minClips: K.REEL_MIN_CLIPS,
     cron: env.REEL_CRON,
   },
   video: {
