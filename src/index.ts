@@ -20,7 +20,6 @@ async function main(): Promise<void> {
     {
       channel: config.discord.clipsChannelId,
       threshold: config.trigger.maxClips,
-      cron: config.trigger.cron,
       youtube: config.youtube.enabled ? config.youtube.privacy : 'disabled',
       // Logged because an OOM is almost always explained by these four numbers, and
       // without them the logs cannot tell you which config was actually in force.
@@ -63,6 +62,9 @@ async function main(): Promise<void> {
   await login();
   await deployCommands();
   startScheduler();
+
+  // A full queue that filled while the bot was down has no clip arriving to fire it.
+  void maybeRunOnThreshold();
 
   // Heartbeat for the container healthcheck. Tied to the gateway rather than a bare
   // timer so a dead websocket actually shows up as unhealthy.

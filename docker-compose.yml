@@ -91,7 +91,7 @@ services:
     cpus: 2.0
 
     # ffmpeg is the only thing that should ever be slow. Keeping it off the CPU when
-    # something else on the host needs it costs a few minutes on a weekly job.
+    # something else on the host needs it costs a few minutes on an occasional job.
     cpu_shares: 512
 
     logging:

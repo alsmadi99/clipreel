@@ -13,7 +13,7 @@ import { announceFailure, announceReel } from './discord/notify.js';
 import { client } from './discord/client.js';
 import { filterVetoed } from './discord/reactions.js';
 
-export type Trigger = 'threshold' | 'cron' | 'manual';
+export type Trigger = 'threshold' | 'manual';
 
 /**
  * How long to wait before trying an upload again.
@@ -85,7 +85,7 @@ export interface RunResult {
 }
 
 // Compiling is CPU-bound and writes to shared work directories, so only one run at a
-// time — a threshold trigger firing during the weekly run must not start a second.
+// time — a threshold trigger firing mid-compile must not start a second.
 let running = false;
 
 const LOCK_FILE = path.join(config.paths.dataDir, 'compile.lock');
@@ -228,9 +228,8 @@ export async function runPipeline(trigger: Trigger): Promise<RunResult> {
   }
 
   const pending = clipsRepo.countPending();
-  // Cron and threshold share the same bar: a reel is REEL_MAX_CLIPS clips, and the weekly
-  // run only exists to catch a full queue the threshold trigger missed (restart, crash).
-  // Fewer than that waits. Manual builds are the operator's call and go from one clip.
+  // A reel is REEL_MAX_CLIPS clips; fewer wait. Manual builds are the operator's call
+  // and go from one clip.
   const floor = trigger === 'manual' ? 1 : config.trigger.maxClips;
 
   if (pending < floor) {

@@ -48,7 +48,6 @@ const schema = z.object({
   ADMIN_USER_IDS: csv(),
 
   REEL_MAX_CLIPS: num(20),
-  REEL_CRON: str('0 18 * * 0'),
 
   // Host-shaped: these are the knobs that depend on the machine, not on taste.
   OUTPUT_WIDTH: num(1920),
@@ -112,7 +111,6 @@ export const config = {
   },
   trigger: {
     maxClips: env.REEL_MAX_CLIPS,
-    cron: env.REEL_CRON,
   },
   video: {
     width: env.OUTPUT_WIDTH,

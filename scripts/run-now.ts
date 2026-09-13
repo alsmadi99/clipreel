@@ -1,6 +1,6 @@
 /**
  * Compile (and upload) a reel from whatever is queued, without waiting for the
- * threshold or the weekly cron. Useful for a first end-to-end test.
+ * threshold. Useful for a first end-to-end test.
  *
  * Usage: npm run reel:now
  */

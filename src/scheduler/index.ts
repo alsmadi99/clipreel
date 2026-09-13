@@ -1,4 +1,3 @@
-import cron from 'node-cron';
 import { config } from '../config.js';
 import { logger } from '../logger.js';
 import { countPending } from '../db/clips.js';
@@ -6,25 +5,6 @@ import { isRunning, retryPendingUploads, runPipeline } from '../pipeline.js';
 import { maybeContinueBackfill } from '../jobs.js';
 
 export function startScheduler(): void {
-  if (!cron.validate(config.trigger.cron)) {
-    throw new Error(`REEL_CRON is not a valid cron expression: ${config.trigger.cron}`);
-  }
-
-  cron.schedule(
-    config.trigger.cron,
-    () => {
-      // Same REEL_MAX_CLIPS floor as the threshold trigger; this is a safety net for a
-      // full queue that never fired (bot down when the twentieth clip landed), not a
-      // way to ship a thin reel.
-      logger.info('weekly trigger fired');
-      void runPipeline('cron').then(
-        (res) => logger.info(res, 'weekly run finished'),
-        (err) => logger.error({ err: (err as Error).message }, 'weekly run failed'),
-      );
-    },
-    { timezone: process.env.TZ || undefined },
-  );
-
   // Deferred uploads retry on their own. Hourly is fine: quota resets daily and the
   // per-reel backoff decides what is actually due.
   const retries = setInterval(
@@ -43,24 +23,31 @@ export function startScheduler(): void {
   );
   retries.unref();
 
-  logger.info({ cron: config.trigger.cron, tz: process.env.TZ ?? 'system' }, 'scheduler started');
+  logger.info('scheduler started');
 }
 
 /**
- * Called after each accepted clip. Fires a reel the moment the queue reaches the
- * threshold, so a busy week does not wait for Sunday.
+ * Fires a reel whenever the queue holds a full one. Called after each accepted clip
+ * and once at boot, so a queue that filled while the bot was down, or while a previous
+ * reel was compiling, does not sit there waiting for the next clip to arrive.
+ *
+ * Loops while there is still a full reel left after a successful run. A failed run
+ * deliberately stops the loop: its clips are back in the queue, and retrying at once
+ * against a broken ffmpeg or a full disk would just spin.
  */
 export async function maybeRunOnThreshold(): Promise<void> {
-  if (isRunning()) return;
+  while (!isRunning()) {
+    const pending = countPending();
+    if (pending < config.trigger.maxClips) {
+      logger.debug({ pending, threshold: config.trigger.maxClips }, 'below threshold');
+      return;
+    }
 
-  const pending = countPending();
-  if (pending < config.trigger.maxClips) {
-    logger.debug({ pending, threshold: config.trigger.maxClips }, 'below threshold');
-    return;
+    logger.info({ pending }, 'threshold reached');
+    const res = await runPipeline('threshold').catch((err) => {
+      logger.error({ err: (err as Error).message }, 'threshold run failed');
+      return null;
+    });
+    if (!res || res.status === 'busy' || res.status === 'skipped') return;
   }
-
-  logger.info({ pending }, 'threshold reached');
-  await runPipeline('threshold').catch((err) =>
-    logger.error({ err: (err as Error).message }, 'threshold run failed'),
-  );
 }

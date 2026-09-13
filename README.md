@@ -44,7 +44,7 @@ than most of us can say.
 ```
 #gaming-clips ──▶ ingest ──▶ dedupe ──▶ queue
                                           │
-                          20 clips (weekly sweep)
+                               20 clips
                                           ▼
                         normalize ──▶ stitch with crossfades
                                           ▼
@@ -325,7 +325,6 @@ disagree about — secrets, ids, and what the host can afford. Everything else l
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `REEL_MAX_CLIPS` | `20` | Clips per reel; a reel fires as soon as this many are pending |
-| `REEL_CRON` | `0 18 * * 0` | Weekly sweep, Sunday 18:00, honours `TZ`. Only builds if `REEL_MAX_CLIPS` are pending |
 | `OUTPUT_WIDTH` / `OUTPUT_HEIGHT` | `1920`/`1080` | 720p halves memory and encode time |
 | `OUTPUT_FPS` | `30` | 60 doubles encode time; memory is unaffected |
 | `MAX_CLIP_SECONDS` | `60` | Longer clips are trimmed |

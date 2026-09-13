@@ -74,7 +74,7 @@ export function buildDescription(sequence: number, title: string): string {
         '',
         `Games featured across the series: ${config.youtube.games.join(', ')} and more.`,
         '',
-        'New episodes weekly.',
+        `New episode every ${config.trigger.maxClips} clips.`,
       ].join('\n');
 
   const text = `${body}\n\n${hashtagLine(title)}`;
